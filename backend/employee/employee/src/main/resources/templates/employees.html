@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- DataTables Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css">
+    
+    <!-- Chart.js for jaw-dropping visual representation -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #f8f9fa;
+            --sidebar-width: 260px;
+            --sidebar-bg: #111827; /* Tailwind Gray 900 */
+            --sidebar-hover: #1f2937; /* Tailwind Gray 800 */
+            --accent-primary: #4f46e5; /* Indigo 600 */
+            --accent-glow: rgba(79, 70, 229, 0.15);
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --border-radius-lg: 16px;
+            --font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-primary);
+            color: #374151;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--sidebar-bg);
+            color: #f9fafb;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #a5b4fc, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+
+        .menu-item a {
+            display: flex;
+            align-items: center;
+            padding: 14px 24px;
+            color: #9ca3af;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item a i {
+            font-size: 18px;
+            margin-right: 12px;
+            transition: transform 0.25s ease;
+        }
+
+        .menu-item:hover a, .menu-item.active a {
+            color: #ffffff;
+            background-color: var(--sidebar-hover);
+        }
+
+        .menu-item.active a {
+            border-left-color: var(--accent-primary);
+            background: linear-gradient(90deg, var(--sidebar-hover), rgba(79, 70, 229, 0.05));
+        }
+
+        .menu-item:hover a i {
+            transform: translateX(3px);
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        /* Top Navbar */
+        .navbar-custom {
+            background-color: #ffffff;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--card-shadow);
+            padding: 16px 24px;
+            margin-bottom: 24px;
+        }
+
+        .navbar-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-badge {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.1));
+            color: var(--accent-primary);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Page Layout Cards */
+        .glass-card {
+            background-color: #ffffff;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--card-shadow);
+            padding: 28px;
+            margin-bottom: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Stats Metric Cards */
+        .metric-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+            border-radius: var(--border-radius-lg);
+            background-color: #ffffff;
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-info h5 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .metric-info h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+
+        .metric-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ffffff;
+        }
+
+        /* Metrics Color Accents */
+        .metric-blue { border-left: 5px solid #3b82f6; }
+        .metric-blue .metric-icon { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        
+        .metric-green { border-left: 5px solid #10b981; }
+        .metric-green .metric-icon { background: linear-gradient(135deg, #34d399, #10b981); }
+        
+        .metric-purple { border-left: 5px solid #8b5cf6; }
+        .metric-purple .metric-icon { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+        
+        .metric-orange { border-left: 5px solid #f59e0b; }
+        .metric-orange .metric-icon { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+        /* Tables and DataTables Styling */
+        table.dataTable {
+            border-collapse: collapse !important;
+            margin-top: 15px !important;
+            margin-bottom: 15px !important;
+        }
+
+        table.dataTable thead th {
+            background-color: #f9fafb !important;
+            border-bottom: 2px solid #e5e7eb !important;
+            color: #4b5563 !important;
+            font-weight: 600 !important;
+            padding: 14px 16px !important;
+        }
+
+        table.dataTable tbody td {
+            padding: 14px 16px !important;
+            border-bottom: 1px solid #f3f4f6 !important;
+            vertical-align: middle;
+        }
+
+        .table-responsive {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        /* Success Alert Panel */
+        .floating-alert {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 2000;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.2);
+            border: none;
+            border-left: 5px solid #10b981;
+            border-radius: 12px;
+            background-color: #ecfdf5;
+            color: #065f46;
+            display: none;
+            padding: 16px 24px;
+            font-weight: 500;
+        }
+
+        /* Tab Sections switching */
+        .section-view {
+            display: none;
+        }
+        
+        .section-view.active-view {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        /* Modern Attractive Search Bar Styling */
+        .dataTables_filter {
+            font-weight: 600 !important;
+            color: #374151 !important;
+            margin-bottom: 15px !important;
+        }
+        .dataTables_filter label {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }
+        .dataTables_filter input {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            border: 2.5px solid #3b82f6 !important;
+            border-radius: 10px !important;
+            padding: 10px !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            outline: none !important;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+            font-family: var(--font-family) !important;
+        }
+        .dataTables_filter input::placeholder {
+            color: #9ca3af !important; /* light gray */
+            opacity: 0.8 !important;
+        }
+        .dataTables_filter input:focus {
+            border-color: #3b82f6 !important;
+            background-color: #1e293b !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.45), 0 4px 12px rgba(59, 130, 246, 0.2) !important;
+            color: #ffffff !important;
+            outline: 0 !important;
+        }
+
+        /* Modern Sky Blue Form Input Theme */
+        #section-add-employee .form-control,
+        #section-add-employee .form-select,
+        #section-update-employee .form-control,
+        #section-update-employee .form-select {
+            background-color: #0284c7 !important;
+            color: #ffffff !important;
+            border: 1.5px solid #bae6fd !important;
+            border-radius: 10px !important;
+            padding: 10px 14px !important;
+            transition: all 0.3s ease !important;
+            font-family: var(--font-family) !important;
+        }
+
+        #section-add-employee .form-control::placeholder,
+        #section-update-employee .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        /* White arrow icon for dropdown selects against sky blue background */
+        #section-add-employee .form-select,
+        #section-update-employee .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 0.75rem center !important;
+            background-size: 16px 12px !important;
+        }
+
+        /* Focus state with premium glowing light sky blue shadow */
+        #section-add-employee .form-control:focus,
+        #section-add-employee .form-select:focus,
+        #section-update-employee .form-control:focus,
+        #section-update-employee .form-select:focus {
+            background-color: #0369a1 !important;
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45), 0 4px 12px rgba(2, 132, 199, 0.2) !important;
+            color: #ffffff !important;
+            outline: 0 !important;
+        }
+
+        /* Icon Background (₹ currency symbol prepend) in sky blue shades */
+        #section-add-employee .input-group-text,
+        #section-update-employee .input-group-text {
+            background-color: #bae6fd !important; /* light sky blue */
+            color: #0369a1 !important; /* dark sky blue text */
+            border: 1.5px solid #bae6fd !important;
+            border-right: none !important;
+            border-top-left-radius: 10px !important;
+            border-bottom-left-radius: 10px !important;
+            font-weight: 700 !important;
+            padding: 10px 16px !important;
+        }
+        
+        #section-add-employee .input-group .form-control,
+        #section-update-employee .input-group .form-control {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Success Floating Banner -->
+    <div id="successAlert" class="floating-alert alert alert-success alert-dismissible fade show" role="alert">
+        <span id="alertMessage"><i class="bi bi-check-circle-fill me-2"></i>Employee operation successful!</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Left Sidebar Panel -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-people-fill me-2"></i>StaffSpace Pro
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item active" id="menu-dashboard">
+                <a href="#" onclick="switchView('dashboard')">
+                    <i class="bi bi-grid-1x2-fill"></i>Dashboard
+                </a>
+            </li>
+            <li class="menu-item" id="menu-view">
+                <a href="#" onclick="switchView('view-employees')">
+                    <i class="bi bi-person-lines-fill"></i>View Employees
+                </a>
+            </li>
+            <li class="menu-item" id="menu-add">
+                <a href="#" onclick="switchView('add-employee')">
+                    <i class="bi bi-person-plus-fill"></i>Add Employee
+                </a>
+            </li>
+            <li class="menu-item" id="menu-update" style="display: none;">
+                <a href="#" onclick="switchView('update-employee')">
+                    <i class="bi bi-pencil-square"></i>Update Employee
+                </a>
+            </li>
+            <li class="menu-item" id="menu-delete-tab" style="display: none;">
+                <a href="#" onclick="switchView('delete-employee')">
+                    <i class="bi bi-trash-fill"></i>Delete Employee
+                </a>
+            </li>
+            <li class="menu-item mt-5">
+                <a href="#" onclick="logoutUser()" class="text-danger">
+                    <i class="bi bi-box-arrow-right text-danger"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content">
+        
+        <!-- Top Navbar -->
+        <header class="navbar-custom d-flex align-items-center justify-content-between">
+            <h1 class="navbar-title">Employee Management System</h1>
+            <div class="welcome-badge">
+                <i class="bi bi-shield-lock-fill"></i>
+                Welcome, Admin
+            </div>
+        </header>
+
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <section id="section-dashboard" class="section-view active-view">
+            <!-- Metrics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="metric-card metric-blue">
+                        <div class="metric-info">
+                            <h5>Total Employees</h5>
+                            <h2 id="stat-total-employees">0</h2>
+                        </div>
+                        <div class="metric-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card metric-green">
+                        <div class="metric-info">
+                            <h5>Total Managers</h5>
+                            <h2 id="stat-total-managers">0</h2>
+                        </div>
+                        <div class="metric-icon">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card metric-purple">
+                        <div class="metric-info">
+                            <h5>Total Developers</h5>
+                            <h2 id="stat-total-developers">0</h2>
+                        </div>
+                        <div class="metric-icon">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card metric-orange">
+                        <div class="metric-info">
+                            <h5>Total Salary</h5>
+                            <h2 id="stat-total-salary">₹0</h2>
+                        </div>
+                        <div class="metric-icon">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Row -->
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="glass-card">
+                        <h4 class="mb-4 font-weight-bold text-center"><i class="bi bi-pie-chart-fill me-2 text-indigo"></i>Role Distribution Chart</h4>
+                        <div style="height: 320px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="roleDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW EMPLOYEES VIEW ================= -->
+        <section id="section-view-employees" class="section-view">
+            <div class="glass-card">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h4 class="m-0 font-weight-bold"><i class="bi bi-person-lines-fill me-2 text-primary"></i>All Employees</h4>
+                    <button class="btn btn-primary" onclick="switchView('add-employee')">
+                        <i class="bi bi-person-plus-fill me-2"></i>Add New Employee
+                    </button>
+                </div>
+                
+                <div class="table-responsive p-3">
+                    <table id="employeesTable" class="table table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Salary</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADD EMPLOYEE VIEW ================= -->
+        <section id="section-add-employee" class="section-view">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="glass-card">
+                        <h4 class="mb-4 font-weight-bold text-center text-success"><i class="bi bi-person-plus-fill me-2"></i>Add Employee</h4>
+                        <form id="addEmployeeForm" onsubmit="submitAddEmployee(event)">
+                            <div class="mb-3">
+                                <label class="form-label font-weight-bold">Name</label>
+                                <input type="text" id="addName" class="form-control" placeholder="Enter Full Name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="addEmail" class="form-control" placeholder="Enter Email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Role</label>
+                                <select id="addRole" class="form-select" required>
+                                    <option value="" disabled selected>Select Role</option>
+                                    <option value="Developer">Developer</option>
+                                    <option value="Manager">Manager</option>
+                                    <option value="Analyst">Analyst</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Support">Support</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Salary</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" id="addSalary" class="form-control" placeholder="Enter Salary" min="0" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 py-2">
+                                <i class="bi bi-check2-circle me-2"></i>Add Employee
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= UPDATE EMPLOYEE VIEW ================= -->
+        <section id="section-update-employee" class="section-view">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="glass-card">
+                        <h4 class="mb-4 font-weight-bold text-center text-primary"><i class="bi bi-pencil-square me-2"></i>Update Employee Details</h4>
+                        <form id="updateEmployeeForm" onsubmit="submitUpdateEmployee(event)">
+                            <input type="hidden" id="editId">
+                            <div class="mb-3">
+                                <label class="form-label font-weight-bold">Name</label>
+                                <input type="text" id="editName" class="form-control" placeholder="Enter Full Name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="editEmail" class="form-control" placeholder="Enter Email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Role</label>
+                                <select id="editRole" class="form-select" required>
+                                    <option value="" disabled>Select Role</option>
+                                    <option value="Developer">Developer</option>
+                                    <option value="Manager">Manager</option>
+                                    <option value="Analyst">Analyst</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Support">Support</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Salary</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" id="editSalary" class="form-control" placeholder="Enter Salary" min="0" required>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-3">
+                                <button type="button" class="btn btn-secondary w-50 py-2" onclick="switchView('view-employees')">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="btn btn-primary w-50 py-2">
+                                    <i class="bi bi-save2-fill me-2"></i>Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= DELETE CONFIRMATION VIEW ================= -->
+        <section id="section-delete-employee" class="section-view">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="glass-card text-center p-5">
+                        <i class="bi bi-exclamation-triangle-fill text-danger mb-4" style="font-size: 64px;"></i>
+                        <h4 class="mb-3 font-weight-bold">Are you absolutely sure?</h4>
+                        <p class="text-muted mb-4">
+                            You are about to delete employee <strong id="deleteEmployeeName" class="text-dark"></strong>. This action is permanent and cannot be undone.
+                        </p>
+                        <input type="hidden" id="deleteId">
+                        <div class="d-flex justify-content-center gap-3">
+                            <button type="button" class="btn btn-secondary px-4 py-2" onclick="switchView('view-employees')">
+                                Cancel
+                            </button>
+                            <button type="button" class="btn btn-danger px-4 py-2" onclick="confirmDeleteEmployee()">
+                                Yes, Delete Employee
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        let dataTableInstance = null;
+        let roleChartInstance = null;
+
+        $(document).ready(function() {
+            // Load dashboard data on startup
+            loadDashboardStats();
+        });
+
+        // View Switcher logic
+        function switchView(viewName) {
+            // Hide all sections
+            $(".section-view").removeClass("active-view");
+            $(".menu-item").removeClass("active");
+            $("#menu-update").hide();
+            $("#menu-delete-tab").hide();
+
+            // Show target section
+            $(`#section-${viewName}`).addClass("active-view");
+
+            // Set active menu item
+            if (viewName === 'dashboard') {
+                $("#menu-dashboard").addClass("active");
+                loadDashboardStats();
+            } else if (viewName === 'view-employees') {
+                $("#menu-view").addClass("active");
+                loadEmployeesList();
+            } else if (viewName === 'add-employee') {
+                $("#menu-add").addClass("active");
+                $("#addEmployeeForm")[0].reset();
+            } else if (viewName === 'update-employee') {
+                $("#menu-update").show().addClass("active");
+            } else if (viewName === 'delete-employee') {
+                $("#menu-delete-tab").show().addClass("active");
+            }
+        }
+
+        // Fetch and show Dashboard metrics
+        function loadDashboardStats() {
+            $.ajax({
+                url: "/api/dashboard",
+                type: "GET",
+                success: function(response) {
+                    // Update metric values
+                    $("#stat-total-employees").text(response.cards.totalEmployees);
+                    $("#stat-total-managers").text(response.cards.totalManagers);
+                    $("#stat-total-developers").text(response.cards.totalDevelopers);
+                    $("#stat-total-salary").text("₹" + Number(response.cards.totalSalary).toLocaleString('en-IN'));
+
+                    // Render or update Chart
+                    renderRoleChart(response.charts.roleDistribution);
+                },
+                error: function(err) {
+                    console.error("Error loading dashboard stats:", err);
+                }
+            });
+        }
+
+        // Render graphical distribution of roles
+        function renderRoleChart(distributionData) {
+            const ctx = document.getElementById('roleDistributionChart').getContext('2d');
+            
+            const labels = Object.keys(distributionData);
+            const dataValues = Object.values(distributionData);
+
+            if (roleChartInstance) {
+                roleChartInstance.destroy();
+            }
+
+            if (labels.length === 0) {
+                // Display placeholder text if chart is empty
+                return;
+            }
+
+            roleChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: [
+                            '#4f46e5', // Indigo
+                            '#10b981', // Emerald
+                            '#f59e0b', // Amber
+                            '#3b82f6', // Blue
+                            '#8b5cf6', // Violet
+                            '#ec4899', // Pink
+                            '#f43f5e'  // Rose
+                        ],
+                        borderWidth: 2,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Outfit',
+                                    size: 13
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Fetch and load the all employee list
+        function loadEmployeesList() {
+            $.ajax({
+                url: "/api/employees",
+                type: "GET",
+                success: function(employees) {
+                    // Destroy existing DataTable instance to reload clean
+                    if (dataTableInstance) {
+                        dataTableInstance.destroy();
+                    }
+
+                    const tbody = $("#employeesTableBody");
+                    tbody.empty();
+
+                    employees.forEach(function(emp) {
+                        const row = `
+                            <tr>
+                                <td>${emp.id}</td>
+                                <td class="fw-semibold text-dark">${emp.name}</td>
+                                <td>${emp.email}</td>
+                                <td><span class="badge bg-light text-dark border px-3 py-2">${emp.role}</span></td>
+                                <td class="fw-bold">₹${Number(emp.salary).toLocaleString('en-IN')}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary me-2" onclick="editEmployeePage(${emp.id})">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEmployeePage(${emp.id}, '${emp.name}')">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.append(row);
+                    });
+
+                    // Re-initialize DataTable for instant search, pagination, and sorting
+                    dataTableInstance = $('#employeesTable').DataTable({
+                        pageLength: 5,
+                        lengthMenu: [5, 10, 25, 50],
+                        language: {
+                            search: "_INPUT_",
+                            searchPlaceholder: "Search records..."
+                        }
+                    });
+                },
+                error: function(err) {
+                    console.error("Error loading employees list:", err);
+                }
+            });
+        }
+
+        // Send API to Add Employee
+        function submitAddEmployee(event) {
+            event.preventDefault();
+
+            const employeeData = {
+                name: $("#addName").val(),
+                email: $("#addEmail").val(),
+                role: $("#addRole").val(),
+                salary: parseFloat($("#addSalary").val())
+            };
+
+            $.ajax({
+                url: "/api/employees",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(employeeData),
+                success: function() {
+                    showAlert("Employee added successfully!");
+                    switchView('view-employees');
+                },
+                error: function(err) {
+                    console.error("Error creating employee:", err);
+                }
+            });
+        }
+
+        // Open edit screen and load values
+        function editEmployeePage(id) {
+            $.ajax({
+                url: `/api/employees/${id}`,
+                type: "GET",
+                success: function(emp) {
+                    $("#editId").val(emp.id);
+                    $("#editName").val(emp.name);
+                    $("#editEmail").val(emp.email);
+                    $("#editRole").val(emp.role);
+                    $("#editSalary").val(emp.salary);
+
+                    switchView('update-employee');
+                },
+                error: function(err) {
+                    console.error("Error loading employee for edit:", err);
+                }
+            });
+        }
+
+        // Send API to update Employee
+        function submitUpdateEmployee(event) {
+            event.preventDefault();
+
+            const id = $("#editId").val();
+            const employeeData = {
+                name: $("#editName").val(),
+                email: $("#editEmail").val(),
+                role: $("#editRole").val(),
+                salary: parseFloat($("#editSalary").val())
+            };
+
+            $.ajax({
+                url: `/api/employees/${id}`,
+                type: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify(employeeData),
+                success: function() {
+                    showAlert("Employee details updated successfully!");
+                    switchView('view-employees');
+                },
+                error: function(err) {
+                    console.error("Error updating employee:", err);
+                }
+            });
+        }
+
+        // Load details and show Delete Confirmation Screen
+        function deleteEmployeePage(id, name) {
+            $("#deleteId").val(id);
+            $("#deleteEmployeeName").text(name);
+            switchView('delete-employee');
+        }
+
+        // Send API to delete employee
+        function confirmDeleteEmployee() {
+            const id = $("#deleteId").val();
+
+            $.ajax({
+                url: `/api/employees/${id}`,
+                type: "DELETE",
+                success: function() {
+                    showAlert("Employee deleted successfully!");
+                    switchView('view-employees');
+                },
+                error: function(err) {
+                    console.error("Error deleting employee:", err);
+                }
+            });
+        }
+
+        // Show green success alert banner
+        function showAlert(message) {
+            $("#alertMessage").html(`<i class="bi bi-check-circle-fill me-2"></i>${message}`);
+            $("#successAlert").fadeIn();
+            setTimeout(function() {
+                $("#successAlert").fadeOut();
+            }, 3500);
+        }
+
+        // Mock Logout action
+        function logoutUser() {
+            if (confirm("Are you sure you want to log out?")) {
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
